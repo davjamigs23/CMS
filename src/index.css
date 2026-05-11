@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0a1a5a; /* Deep Navy Blue */
+  --color-accent: #ffcc00;  /* Bold Yellow */
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-primary text-white;
+}

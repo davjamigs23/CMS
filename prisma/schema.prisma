@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model courses {
+  course_id        String   @id @default(uuid())
+  course_code      String   @unique
+  course_name      String
+  course_type      String
+  units            Int
+  semester         String
+  classification   String
+  status           String   @default("Draft")
+  section_capacity Int
+  enrolled_count   Int      @default(0)
+  room_requirement String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @default(now()) @updatedAt
+
+  course_pricing           course_pricing[]
+  prerequisites            prerequisites[]  @relation("prerequisites_course_id")
+  prerequisites_required   prerequisites[]  @relation("prerequisites_required_to_course_id")
+  instructor_assignments   instructor_assignments[]
+  audit_logs               audit_logs[]
+}
+
+model course_pricing {
+  pricing_id String @id @default(uuid())
+  course_id  String
+  base_fee   Decimal
+  lab_fee    Decimal?
+  currency   String  @default("PHP")
+
+  course courses @relation(fields: [course_id], references: [course_id])
+}
+
+model prerequisites {
+  id                   String @id @default(uuid())
+  course_id            String
+  required_course_id   String
+  requirement_type     String
+
+  course               courses @relation("prerequisites_course_id", fields: [course_id], references: [course_id])
+  required_course      courses @relation("prerequisites_required_to_course_id", fields: [required_course_id], references: [course_id])
+}
+
+model instructors {
+  instructor_id   String @id @default(uuid())
+  instructor_name String
+  email           String @unique
+  department      String?
+
+  assignments instructor_assignments[]
+}
+
+model instructor_assignments {
+  assignment_id String @id @default(uuid())
+  course_id     String
+  instructor_id String
+  section       String
+  schedule      String?
+  room          String?
+  semester      String
+
+  course     courses     @relation(fields: [course_id], references: [course_id])
+  instructor instructors @relation(fields: [instructor_id], references: [instructor_id])
+}
+
+model audit_logs {
+  log_id         Int      @id @default(autoincrement())
+  user_id        String
+  user_role      String
+  action         String
+  course_id      String
+  changed_fields Json
+  ip_address     String?
+  performed_at   DateTime @default(now())
+
+  course courses @relation(fields: [course_id], references: [course_id])
+}
