@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { useAuth } from './context/AuthContext';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './components/LoginPage';
 import DashboardLayout from './components/DashboardLayout';
 import DashboardPage from './pages/Dashboard';
@@ -16,7 +16,9 @@ import SecurityLogsPage from './pages/SecurityLogs';
 
 export default function App() {
   const [view, setView] = useState<'welcome' | 'auth'>('welcome');
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
 
   if (!user) {
     if (view === 'auth') return <LoginPage />;
@@ -50,17 +52,15 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
-      <DashboardLayout role={user.role}>
-        <Routes>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/academic-programs" element={<AcademicProgramsPage />} />
-          <Route path="/faculty-hub" element={<FacultyHubPage />} />
-          <Route path="/enrollment-hub" element={<EnrollmentHubPage />} />
-          <Route path="/security-logs" element={<SecurityLogsPage />} />
-          <Route path="*" element={<Navigate to="/dashboard" />} />
-        </Routes>
-      </DashboardLayout>
-    </BrowserRouter>
+    <DashboardLayout role={user.role}>
+      <Routes>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/academic-programs" element={<AcademicProgramsPage />} />
+        <Route path="/faculty-hub" element={<FacultyHubPage />} />
+        <Route path="/enrollment-hub" element={<EnrollmentHubPage />} />
+        <Route path="/security-logs" element={<SecurityLogsPage />} />
+        <Route path="*" element={<Navigate to="/dashboard" />} />
+      </Routes>
+    </DashboardLayout>
   );
 }

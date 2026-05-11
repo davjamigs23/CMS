@@ -3,9 +3,10 @@
 @theme {
   --color-primary: #0a1a5a; /* Deep Navy Blue */
   --color-accent: #ffcc00;  /* Bold Yellow */
+  --color-content: #fdfbf6; /* Cream/Off-white */
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
 body {
-  @apply bg-primary text-white;
+  @apply bg-content text-gray-900;
 }

@@ -1,59 +1,68 @@
-import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Eye, EyeOff } from 'lucide-react';
-
-const roleSecrets: Record<string, string> = {
-  admin: 'Admin123',
-  committee: 'Curcom123',
-  chair: 'Deptchar123',
-  registrar: 'Regis123',
-};
+import { useNavigate } from 'react-router-dom';
+import { ShieldAlert, GraduationCap, Users, ClipboardList } from 'lucide-react';
 
 export default function LoginPage() {
-  const [name, setName] = useState('');
-  const [role, setRole] = useState('admin');
-  const [secret, setSecret] = useState('');
-  const [showSecret, setShowSecret] = useState(false);
-  const [error, setError] = useState('');
-  const { login } = useAuth();
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (roleSecrets[role] === secret) {
-      login(name, role);
-    } else {
-      setError('Invalid secret code for this role.');
-    }
+  const handleRoleSelect = (role: 'admin' | 'CurriculumCommittee' | 'DepartmentChair' | 'Registrar') => {
+    signIn(role);
+    navigate('/dashboard');
   };
 
+  const roles = [
+    {
+      id: 'admin',
+      title: 'SYSTEM ADMIN',
+      desc: 'Full architectural oversight & IAM control',
+      icon: ShieldAlert
+    },
+    {
+      id: 'CurriculumCommittee',
+      title: 'CURRICULUM COMMITTEE',
+      desc: 'Manage proposals & prerequisite chains',
+      icon: GraduationCap
+    },
+    {
+      id: 'DepartmentChair',
+      title: 'DEPARTMENT CHAIR',
+      desc: 'Faculty allocation & workload monitoring',
+      icon: Users
+    },
+    {
+      id: 'Registrar',
+      title: 'REGISTRAR',
+      desc: 'Section capacity & academic records',
+      icon: ClipboardList
+    }
+  ];
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-primary p-4">
-      <form onSubmit={handleSubmit} className="bg-[#0f2a96] p-12 rounded-3xl w-full max-w-md space-y-6">
-        <h2 className="text-3xl font-bold text-white text-center">Login / Sign Up</h2>
-        {error && <p className="text-red-400 text-sm">{error}</p>}
-        <input 
-          type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)}
-          className="w-full p-4 rounded-lg bg-white/10 text-white placeholder-white/50 border border-white/20" required
-        />
-        <select value={role} onChange={(e) => setRole(e.target.value)} className="w-full p-4 rounded-lg bg-[#0f2a96] text-white border border-white/20">
-          <option value="admin" className="text-primary">System Admin</option>
-          <option value="committee" className="text-primary">Curriculum Committee</option>
-          <option value="chair" className="text-primary">Department Chair</option>
-          <option value="registrar" className="text-primary">Registrar</option>
-        </select>
-        <div className="relative">
-          <input 
-            type={showSecret ? "text" : "password"} placeholder="Secret Code" value={secret} onChange={(e) => setSecret(e.target.value)}
-            className="w-full p-4 rounded-lg bg-white/10 text-white placeholder-white/50 border border-white/20 pr-12" required
-          />
-          <button type="button" onClick={() => setShowSecret(!showSecret)} className="absolute right-4 top-4 text-white/50">
-            {showSecret ? <EyeOff size={20} /> : <Eye size={20} />}
+    <div className="min-h-screen flex flex-col items-center justify-center bg-primary p-4">
+      <div className="text-center mb-16">
+        <h3 className="text-[#FFD700] text-sm font-black tracking-widest uppercase mb-4">COURSE MANAGEMENT SYSTEM</h3>
+        <h1 className="text-6xl md:text-7xl font-extrabold tracking-tighter text-white italic uppercase">WHAT IS YOUR ROLE?</h1>
+        <p className="text-white/60 mt-6 text-sm">Please verify your administrative identity to synchronize the subsystem environment.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl w-full">
+        {roles.map((r, i) => (
+          <button
+            key={i}
+            onClick={() => handleRoleSelect(r.id as any)}
+            className="bg-[#11234F] hover:bg-[#1A326D] transition-colors p-8 rounded-3xl text-left flex flex-col items-start min-h-[300px]"
+          >
+            <div className="bg-white/5 p-4 rounded-2xl mb-auto border border-white/5">
+              <r.icon size={28} className="text-white/70" strokeWidth={1.5} />
+            </div>
+            <div>
+              <h2 className="text-xl font-black text-white uppercase tracking-wider mb-2">{r.title}</h2>
+              <p className="text-sm text-white/50 leading-relaxed pr-4">{r.desc}</p>
+            </div>
           </button>
-        </div>
-        <button type="submit" className="w-full bg-accent text-primary font-bold p-4 rounded-lg uppercase transition-transform hover:scale-105">
-          Access System
-        </button>
-      </form>
+        ))}
+      </div>
     </div>
   );
 }
