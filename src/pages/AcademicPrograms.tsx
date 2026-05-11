@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, MoreVertical, X } from 'lucide-react';
+import { Search, MoreVertical, X, Filter } from 'lucide-react';
 
 export default function AcademicProgramsPage() {
   const [courses, setCourses] = useState<any[]>([
@@ -36,10 +36,25 @@ export default function AcademicProgramsPage() {
   ]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredCourses, setFilteredCourses] = useState<any[]>(courses);
-  const [activeTab, setActiveTab] = useState('ACADEMIC CATALOG');
+  const [sortBy, setSortBy] = useState<'code' | 'title'>('code');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState(() => {
+    if (window.location.hash === '#catalog') return 'ACADEMIC CATALOG';
+    if (window.location.hash === '#prerequisites') return 'PREREQUISITE MANAGER';
+    return 'ACADEMIC CATALOG';
+  });
   
   const [isNewCourseModalOpen, setIsNewCourseModalOpen] = useState(false);
   const [dependencyModalCourse, setDependencyModalCourse] = useState<any | null>(null);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash === '#catalog') setActiveTab('ACADEMIC CATALOG');
+      else if (window.location.hash === '#prerequisites') setActiveTab('PREREQUISITE MANAGER');
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   useEffect(() => {
     // Initial fetch, we can keep the mock data for now to match UI
@@ -57,13 +72,25 @@ export default function AcademicProgramsPage() {
       });
   }, []);
 
+  useEffect(() => {
+    let result = courses.filter(course => 
+      course.course_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      course.course_name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    result.sort((a, b) => {
+      if (sortBy === 'code') {
+        return a.course_code.localeCompare(b.course_code);
+      } else {
+        return a.course_name.localeCompare(b.course_name);
+      }
+    });
+
+    setFilteredCourses([...result]);
+  }, [courses, searchTerm, sortBy]);
+
   const handleFilter = (term: string) => {
     setSearchTerm(term);
-    const filtered = courses.filter(course => 
-      course.course_code.toLowerCase().includes(term.toLowerCase()) ||
-      course.course_name.toLowerCase().includes(term.toLowerCase())
-    );
-    setFilteredCourses(filtered);
   };
 
   const handleNewCourse = () => {
@@ -89,7 +116,22 @@ export default function AcademicProgramsPage() {
                   className="w-full p-4 pl-4 bg-transparent outline-none text-sm font-medium" 
                 />
               </div>
-              <button onClick={handleNewCourse} className="bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-8 py-4 rounded-xl text-[0.7rem] font-black tracking-widest uppercase transition-colors">NEW COURSE</button>
+              <div className="relative">
+                <button onClick={() => setIsFilterOpen(!isFilterOpen)} className="h-full bg-white border border-black/5 hover:border-black/10 text-gray-600 px-6 py-4 rounded-xl text-[0.7rem] font-bold tracking-widest uppercase transition-colors flex items-center gap-2">
+                  <Filter size={16} /> SORT: {sortBy.toUpperCase()}
+                </button>
+                {isFilterOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-black/5 rounded-xl shadow-lg z-10 py-2">
+                    <button onClick={() => { setSortBy('code'); setIsFilterOpen(false); }} className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center justify-between font-medium text-[#0A192F]">
+                      Course Code {sortBy === 'code' && <span className="text-[#2db27d]">✓</span>}
+                    </button>
+                    <button onClick={() => { setSortBy('title'); setIsFilterOpen(false); }} className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center justify-between font-medium text-[#0A192F]">
+                      Course Title {sortBy === 'title' && <span className="text-[#2db27d]">✓</span>}
+                    </button>
+                  </div>
+                )}
+              </div>
+              <button onClick={handleNewCourse} className="bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-8 py-4 rounded-xl text-[0.7rem] font-black tracking-widest uppercase transition-colors h-full">NEW COURSE</button>
             </div>
 
             <div className="space-y-4">

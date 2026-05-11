@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, Users, ClipboardList, History, GraduationCap, ClipboardCheck, Sparkles, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, Users, ClipboardList, History, GraduationCap, ClipboardCheck, Sparkles, TrendingUp, Book, User, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({ active: 3, faculty: 3, review: 0 });
+  const [stats, setStats] = useState({ active: 3, faculty: 3, review: 1 });
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const firstName = user?.name?.split(' ')[0] || '';
-
-  const menuItems = [
-    { icon: Sparkles, label: 'ACADEMIC PROGRAMS', path: '/academic-programs', desc: 'Propose and manage the curriculum lifecycle, including active catalog and prerequisite chains.', activeIcon: true },
+  let menuItems = [
+    { icon: Sparkles, label: 'ACADEMIC PROGRAMS', path: '/academic-programs', desc: 'Propose and manage the curriculum lifecycle, including active catalog and prerequisite chains.', activeIcon: false },
     { icon: ClipboardCheck, label: 'ACTIVE CATALOG', path: '/academic-programs#catalog', desc: 'Browse historical and active courses — the authoritative source of course data.' },
     { icon: Users, label: 'FACULTY HUB', path: '/faculty-hub', desc: 'Assign faculty to sections and monitor teaching workloads for conflict resolution.' },
     { icon: ClipboardList, label: 'ENROLLMENT HUB', path: '/enrollment-hub', desc: 'Manage section capacity limits and scheduling synchronized with SRM.' },
@@ -19,44 +17,67 @@ export default function DashboardPage() {
     { icon: GraduationCap, label: 'PREREQUISITE MANAGER', path: '/academic-programs#prerequisites', desc: 'Define and manage course prerequisite/co-requisite chains to ensure academic flow integrity.' },
   ];
 
+  let headerSubtitle = "SYSTEM-WIDE ADMINISTRATIVE ACCESS";
+
+  if (user?.role === 'CurriculumCommittee') {
+    menuItems = [
+      { icon: Sparkles, label: 'ACADEMIC PROGRAMS', path: '/academic-programs', desc: 'Propose and manage the curriculum lifecycle, including academic catalog and prerequisite chains.' },
+      { icon: ClipboardList, label: 'PREREQUISITE MANAGER', path: '/academic-programs#prerequisites', desc: 'Define and manage course prerequisite/co-requisite chains to ensure academic flow integrity.' },
+    ];
+    headerSubtitle = "ACADEMIC PROGRAM AND CURRICULUM DEVELOPMENT PORTAL";
+  } else if (user?.role === 'DepartmentChair') {
+    menuItems = [
+      { icon: Users, label: 'FACULTY HUB', path: '/faculty-hub', desc: 'Assign faculty to sections and monitor teaching workloads for conflict resolution.' },
+      { icon: ClipboardList, label: 'ENROLLMENT HUB', path: '/enrollment-hub', desc: 'Manage section capacity limits and scheduling synchronized with SRM.' },
+    ];
+    headerSubtitle = "DEPARTMENT LEVEL ADMINISTRATIVE ACCESS";
+  } else if (user?.role === 'Registrar') {
+     menuItems = [
+      { icon: ClipboardList, label: 'ENROLLMENT HUB', path: '/enrollment-hub', desc: 'Manage section capacity limits and scheduling synchronized with SRM.' },
+     ];
+     headerSubtitle = "REGISTRATION AND RECORDS MANAGEMENT";
+  }
+
+  const firstName = user?.name?.split(' ')[user.name.split(' ').length - 1] || ''; // Santos is last name actually, let's just use the logic to get a nice name
+
   return (
     <div className="space-y-12">
       <div>
         <div className="flex items-center gap-4 mb-2">
           <h1 className="text-[2.5rem] font-extrabold text-[#0A192F] italic tracking-tight leading-none uppercase">WELCOME BACK, {firstName}</h1>
-          <span className="bg-[#0A192F] text-[#FFD700] text-[0.65rem] font-black px-4 py-1 rounded-full uppercase tracking-widest">{user?.role}</span>
+          <span className="bg-[#0A192F] text-[#FFD700] text-[0.65rem] font-black px-4 py-1 rounded-full uppercase tracking-widest">{user?.role?.replace(/([A-Z])/g, ' $1').trim()}</span>
         </div>
-        <p className="text-sm font-bold text-gray-400 tracking-widest uppercase">SYSTEM-WIDE ADMINISTRATIVE ACCESS</p>
+        <p className="text-sm font-bold text-gray-400 tracking-widest uppercase">{headerSubtitle}</p>
       </div>
       
       <div className="grid grid-cols-3 gap-6">
-        <div className="bg-white p-8 rounded-[1.5rem] shadow-sm border border-black/5 flex items-start space-x-6">
-          <div className="bg-gray-50/50 p-3 rounded-2xl border border-black/5 text-[#0A192F]">
-            <ClipboardCheck size={28} strokeWidth={2} />
+        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border-l-4 border-l-[#e0e7ff] border-t border-r border-b border-black/5 flex items-center space-x-6">
+          <div className="bg-gray-50/50 p-4 rounded-xl border border-black/5 text-[#0A192F]">
+            <Book size={24} strokeWidth={2} />
           </div>
           <div>
-            <div className="text-[2rem] leading-none font-black text-[#0A192F]">{stats.active}</div>
-            <div className="text-xs text-gray-400 uppercase tracking-widest font-black mt-2">ACTIVE CATALOG</div>
+            <div className="text-[1.8rem] leading-none font-black text-[#0A192F]">{stats.active}</div>
+            <div className="text-[0.65rem] text-gray-400 uppercase tracking-widest font-black mt-1">ACADEMIC CATALOG</div>
           </div>
         </div>
         
-        <div className="bg-white p-8 rounded-[1.5rem] shadow-sm border border-black/5 flex items-start space-x-6">
-          <div className="bg-gray-50/50 p-3 rounded-2xl border border-black/5 text-[#0A192F]">
-            <Users size={28} strokeWidth={2} />
+        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border-l-4 border-l-[#e0e7ff] border-t border-r border-b border-black/5 flex items-center space-x-6">
+          <div className="bg-gray-50/50 p-4 rounded-xl border border-black/5 text-[#0A192F]">
+            <User size={24} strokeWidth={2} />
           </div>
           <div>
-            <div className="text-[2rem] leading-none font-black text-[#0A192F]">{stats.faculty}</div>
-            <div className="text-xs text-gray-400 uppercase tracking-widest font-black mt-2">FACULTY HUB</div>
+            <div className="text-[1.8rem] leading-none font-black text-[#0A192F]">{stats.faculty}</div>
+            <div className="text-[0.65rem] text-gray-400 uppercase tracking-widest font-black mt-1">FACULTY HUB</div>
           </div>
         </div>
         
-        <div className="bg-white p-8 rounded-[1.5rem] shadow-sm border-l-4 border-l-[#FFD700] border-t border-r border-b border-black/5 flex items-start space-x-6">
-          <div className="bg-gray-50/50 p-3 rounded-2xl border border-black/5 text-[#0A192F]">
-            <TrendingUp size={28} strokeWidth={2} />
+        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border-l-4 border-l-[#FFD700] border-t border-r border-b border-black/5 flex items-center space-x-6">
+          <div className="bg-gray-50/50 p-4 rounded-xl border border-black/5 text-[#0A192F]">
+            <ArrowUpRight size={24} strokeWidth={2} />
           </div>
           <div>
-            <div className="text-[2rem] leading-none font-black text-[#0A192F]">{stats.review}</div>
-            <div className="text-xs text-gray-400 uppercase tracking-widest font-black mt-2">UNDER REVIEW</div>
+            <div className="text-[1.8rem] leading-none font-black text-[#0A192F]">{stats.review}</div>
+            <div className="text-[0.65rem] text-gray-400 uppercase tracking-widest font-black mt-1">UNDER REVIEW</div>
           </div>
         </div>
       </div>
