@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Users, GraduationCap, CheckCircle, Search, Plus, ChevronRight, X } from 'lucide-react';
+import { Users, GraduationCap, CheckCircle, Search, Plus, ChevronRight, X, MoreHorizontal } from 'lucide-react';
 
 export default function FacultyHubPage() {
   const [instructors, setInstructors] = useState<any[]>([
-    { instructor_id: '1', instructor_name: 'Engr. Andres Bonifacio', email: 'andres@iae.edu', department: 'Engineering', workload_current: 15, workload_max: 18, initial: 'E' },
-    { instructor_id: '2', instructor_name: 'Dr. Maria Clara', email: 'maria@iae.edu', department: 'Computer Science', workload_current: 20, workload_max: 18, initial: 'D' },
-    { instructor_id: '3', instructor_name: 'Prof. Jose Rizal', email: 'jose@iae.edu', department: 'Information Systems', workload_current: 6, workload_max: 15, initial: 'P' }
+    { instructor_id: '1', instructor_name: 'John Doe', email: 'john.doe@university.edu', department: 'Daoism', workload_current: 0, workload_max: 15, initial: 'JD' },
+    { instructor_id: '2', instructor_name: 'Dr. Ana Lopez', email: 'ana.lopez@university.edu', department: 'Mathematics', workload_current: 1, workload_max: 15, initial: 'DA' },
+    { instructor_id: '3', instructor_name: 'Prof. Juan Reyes', email: 'juan.reyes@university.edu', department: 'Computer Science', workload_current: 1, workload_max: 15, initial: 'PJ' },
+    { instructor_id: '4', instructor_name: 'Dr. Maria Santos', email: 'maria.santos@university.edu', department: 'Computer Science', workload_current: 0, workload_max: 15, initial: 'DM' },
   ]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -103,31 +104,31 @@ export default function FacultyHubPage() {
       </div>
 
       <div className="grid grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 flex flex-col justify-between items-start h-40">
-          <div className="bg-[#f0f4ff] text-[#4a72ff] p-3 rounded-full">
-            <Users size={20} strokeWidth={2.5} />
+        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 flex items-center space-x-6">
+          <div className="bg-[#f0f4ff] text-[#4a72ff] p-4 rounded-xl border border-[#4a72ff]/20">
+            <Users size={24} strokeWidth={2} />
           </div>
           <div>
-            <p className="text-[0.65rem] font-black text-gray-400 tracking-widest uppercase mb-1">TOTAL FACULTY</p>
-            <p className="text-[2rem] font-black text-[#0A192F] leading-none">{instructors.length}</p>
+            <div className="text-[0.65rem] text-gray-400 uppercase tracking-widest font-black mb-1">TOTAL FACULTY</div>
+            <div className="text-[1.8rem] leading-none font-black text-[#0A192F]">{instructors.length}</div>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 flex flex-col justify-between items-start h-40">
-          <div className="bg-[#ebf8f2] text-[#2db27d] p-3 rounded-full">
-            <GraduationCap size={20} strokeWidth={2.5} />
+        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 flex items-center space-x-6">
+          <div className="bg-[#ebf8f2] text-[#2db27d] p-4 rounded-xl border border-[#2db27d]/20">
+            <GraduationCap size={24} strokeWidth={2} />
           </div>
           <div>
-            <p className="text-[0.65rem] font-black text-gray-400 tracking-widest uppercase mb-1">ACTIVE ASSIGNMENTS</p>
-            <p className="text-[2rem] font-black text-[#0A192F] leading-none">1</p>
+            <div className="text-[0.65rem] text-gray-400 uppercase tracking-widest font-black mb-1">ACTIVE ASSIGNMENTS</div>
+            <div className="text-[1.8rem] leading-none font-black text-[#0A192F]">2</div>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 flex flex-col justify-between items-start h-40">
-          <div className="bg-[#fff9e6] text-[#e6b800] p-3 rounded-full">
-            <CheckCircle size={20} strokeWidth={2.5} />
+        <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 flex items-center space-x-6">
+          <div className="bg-[#fff9e6] text-[#e6b800] p-4 rounded-xl border border-[#e6b800]/20">
+            <CheckCircle size={24} strokeWidth={2} />
           </div>
           <div>
-            <p className="text-[0.65rem] font-black text-gray-400 tracking-widest uppercase mb-1">TOTAL CAPACITY</p>
-            <p className="text-[2rem] font-black text-[#0A192F] leading-none">51</p>
+            <div className="text-[0.65rem] text-gray-400 uppercase tracking-widest font-black mb-1">COURSES COVERED</div>
+            <div className="text-[1.8rem] leading-none font-black text-[#0A192F]">2</div>
           </div>
         </div>
       </div>
@@ -159,41 +160,75 @@ export default function FacultyHubPage() {
               const workloadPercentage = (instructor.workload_current / instructor.workload_max) * 100;
               const isOverloaded = instructor.workload_current > instructor.workload_max;
               return (
-                <div key={instructor.instructor_id} className={`flex items-center justify-between py-4 ${idx !== filteredInstructors.length - 1 ? 'border-b border-black/5' : ''}`}>
-                  <div className="flex items-center gap-6 w-1/3">
-                    <div className="w-12 h-12 rounded-full border-2 border-gray-100 flex items-center justify-center font-black text-xl text-[#0A192F] bg-white">
-                      {instructor.initial}
+                <div key={instructor.instructor_id} className={`flex flex-col py-6 ${idx !== filteredInstructors.length - 1 ? 'border-b border-black/5' : ''}`}>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-[#0A192F]">
+                        {instructor.initial}
+                      </div>
+                      <div>
+                        <div className="font-bold text-[#0A192F] text-sm">{instructor.instructor_name}</div>
+                        <div className="text-xs text-gray-500">{instructor.department} <span className="mx-1">•</span> {instructor.email}</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-bold text-[#0A192F] text-base">{instructor.instructor_name}</div>
-                      <div className="text-sm text-gray-400">{instructor.department} <span className="mx-1">•</span> {instructor.email}</div>
+
+                    <div className="flex items-center gap-6">
+                       <div className="flex items-center gap-4">
+                          <div className="text-[0.65rem] font-bold text-gray-400 tracking-widest uppercase mb-1">WORKLOAD</div>
+                          <div className="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden mb-1">
+                            <div className={`h-full rounded-full ${isOverloaded ? 'bg-red-500' : 'bg-[#2db27d]'}`} style={{ width: `${Math.min(workloadPercentage, 100)}%` }} />
+                          </div>
+                          <div className="font-black text-sm text-[#0A192F] leading-none mb-1">{instructor.workload_current}</div>
+                       </div>
+                       <button className="text-gray-400 hover:text-gray-600 bg-gray-50 border border-black/5 p-1 rounded-md"><MoreHorizontal size={20}/></button>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end w-1/3 gap-6">
-                     <div className="flex flex-col items-end w-32">
-                        <div className="text-[0.65rem] font-bold text-gray-400 tracking-widest uppercase mb-1">WORKLOAD</div>
-                        <div className="flex items-center gap-3 w-full">
-                          <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div 
-                              className={`h-full rounded-full ${isOverloaded ? 'bg-red-500' : 'bg-green-500'}`}
-                              style={{ width: `${Math.min(workloadPercentage, 100)}%` }}
-                            />
-                          </div>
-                          <div className="font-black text-sm whitespace-nowrap min-w-[40px] text-right">
-                            {instructor.workload_current}/{instructor.workload_max}
-                          </div>
-                        </div>
+                  <div className="bg-gray-50/50 rounded-xl border border-black/5 p-4 flex flex-col gap-4">
+                     <div className="flex items-center justify-between">
+                       <div>
+                         <div className="text-[0.65rem] font-black tracking-widest text-gray-400 uppercase mb-1">ASSIGNED SECTIONS</div>
+                         <div className="text-sm font-bold text-[#0A192F]">
+                            {instructor.workload_current === 0 ? "No active course sections assigned" : `${instructor.workload_current} active assignment${instructor.workload_current > 1 ? 's' : ''}`}
+                         </div>
+                       </div>
+                       <button onClick={() => handleAssignInstructor(instructor)} className="border border-black/10 text-[#0A192F] hover:bg-white text-[0.65rem] font-black px-4 py-2 rounded-lg tracking-widest uppercase transition-colors bg-white shadow-sm flex items-center gap-2">
+                         ASSIGN SECTION <ChevronRight size={14} className="text-gray-400" />
+                       </button>
                      </div>
-                  </div>
-
-                  <div className="flex items-center justify-end w-1/4 gap-4">
-                    <button onClick={() => handleAssignInstructor(instructor)} className="flex items-center gap-1 text-[0.7rem] font-black tracking-widest text-[#0A192F] uppercase hover:text-gray-500 transition-colors">
-                      ASSIGN <ChevronRight size={16} strokeWidth={3} className="text-gray-400" />
-                    </button>
-                    <button className="p-2 text-gray-300 hover:text-red-500 transition-colors">
-                      <X size={20} strokeWidth={2.5} />
-                    </button>
+                     
+                     {instructor.workload_current === 0 ? (
+                       <div className="border border-dashed border-black/10 rounded-lg p-4 text-sm text-gray-500 bg-white shadow-sm">
+                         This instructor has no assigned sections yet.
+                       </div>
+                     ) : (
+                       <div className="space-y-2">
+                         {instructor.instructor_id === '2' ? (
+                           <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-black/5 shadow-sm">
+                              <div>
+                                <div className="font-bold text-[#0A192F] text-sm">MATH101 - College Algebra</div>
+                                <div className="text-xs text-gray-400 uppercase tracking-widest mt-1">SECTION B <span className="mx-1">•</span>  2024-2025-1</div>
+                              </div>
+                              <div className="flex gap-2">
+                                <button className="text-[0.65rem] font-black text-[#0A192F] tracking-widest border border-black/10 px-4 py-2 rounded-lg hover:bg-gray-50 uppercase">EDIT</button>
+                                <button className="text-[0.65rem] font-black text-red-500 tracking-widest border border-red-100 px-4 py-2 rounded-lg hover:bg-red-50 uppercase">REMOVE</button>
+                              </div>
+                           </div>
+                         ) : instructor.instructor_id === '3' ? (
+                           <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-black/5 shadow-sm">
+                              <div>
+                                <div className="font-bold text-[#0A192F] text-sm">CS101L - Intro to Programming Lab</div>
+                                <div className="text-xs text-gray-400 uppercase tracking-widest mt-1">SECTION B <span className="mx-1">•</span> 2024-2025-1</div>
+                              </div>
+                              <div className="flex gap-2">
+                                <button className="text-[0.65rem] font-black text-[#0A192F] tracking-widest border border-black/10 px-4 py-2 rounded-lg hover:bg-gray-50 uppercase">EDIT</button>
+                                <button className="text-[0.65rem] font-black text-red-500 tracking-widest border border-red-100 px-4 py-2 rounded-lg hover:bg-red-50 uppercase">REMOVE</button>
+                              </div>
+                           </div>
+                         ) : null}
+                       </div>
+                     )}
                   </div>
                 </div>
               );

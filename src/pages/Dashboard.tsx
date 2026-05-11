@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({ active: 3, faculty: 3, review: 1 });
+  const [stats, setStats] = useState({ active: 3, faculty: 3, review: 0 });
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -27,15 +27,17 @@ export default function DashboardPage() {
     headerSubtitle = "ACADEMIC PROGRAM AND CURRICULUM DEVELOPMENT PORTAL";
   } else if (user?.role === 'DepartmentChair') {
     menuItems = [
+      { icon: Sparkles, label: 'ACADEMIC PROGRAMS', path: '/academic-programs', desc: 'Propose and manage the curriculum lifecycle, including academic catalog and prerequisite chains.' },
       { icon: Users, label: 'FACULTY HUB', path: '/faculty-hub', desc: 'Assign faculty to sections and monitor teaching workloads for conflict resolution.' },
       { icon: ClipboardList, label: 'ENROLLMENT HUB', path: '/enrollment-hub', desc: 'Manage section capacity limits and scheduling synchronized with SRM.' },
     ];
-    headerSubtitle = "DEPARTMENT LEVEL ADMINISTRATIVE ACCESS";
+    headerSubtitle = "FACULTY WORKLOAD & INSTRUCTION ASSIGNMENT";
   } else if (user?.role === 'Registrar') {
      menuItems = [
+      { icon: Sparkles, label: 'ACADEMIC PROGRAMS', path: '/academic-programs', desc: 'Propose and manage the curriculum lifecycle, including academic catalog and prerequisite chains.' },
       { icon: ClipboardList, label: 'ENROLLMENT HUB', path: '/enrollment-hub', desc: 'Manage section capacity limits and scheduling synchronized with SRM.' },
      ];
-     headerSubtitle = "REGISTRATION AND RECORDS MANAGEMENT";
+     headerSubtitle = "ACADEMIC RECORDS & SECTION CAPACITY MANAGEMENT";
   }
 
   const firstName = user?.name?.split(' ')[user.name.split(' ').length - 1] || ''; // Santos is last name actually, let's just use the logic to get a nice name

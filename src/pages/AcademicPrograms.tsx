@@ -1,42 +1,27 @@
 import { useEffect, useState } from 'react';
 import { Search, MoreVertical, X, Filter } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function AcademicProgramsPage() {
+  const { user } = useAuth();
+  const isDeptChair = user?.role === 'DepartmentChair';
+  const isRegistrar = user?.role === 'Registrar';
+  const isViewOnlyStyle = isDeptChair || isRegistrar;
+
   const [courses, setCourses] = useState<any[]>([
-    {
-      course_id: '1',
-      course_code: 'GFDD',
-      course_name: 'vvsd',
-      status: 'active',
-      units: 3,
-      course_type: 'lecture',
-      classification: 'core',
-      prereq: 'MATH105'
-    },
-    {
-      course_id: '2',
-      course_code: 'MATH105',
-      course_name: 'Calculus I',
-      status: 'active',
-      units: 4,
-      course_type: 'lecture',
-      classification: 'core',
-      prereq: 'CS101'
-    },
-    {
-      course_id: '3',
-      course_code: 'CS101',
-      course_name: 'Intro to Programming',
-      status: 'active',
-      units: 3,
-      course_type: 'lecture',
-      classification: 'core',
-      prereq: null
-    }
+    { course_id: '0', course_code: 'S101', course_name: 'SAMPLE', course_type: 'Lecture', units: 3, semester: '2024-2025-1', classification: 'Core', section_capacity: 40, status: 'Active', instructor: 'Unassigned', prereqs: ['NONE'], coreqs: ['NONE'] },
+    { course_id: '1', course_code: 'CS101', course_name: 'INTRODUCTION TO PROGRAMMING', course_type: 'Lecture', units: 3, semester: '2024-2025-1', classification: 'Core', section_capacity: 40, status: 'Active', instructor: 'Unassigned', prereqs: ['NONE'], coreqs: ['NONE'] },
+    { course_id: '2', course_code: 'CS301', course_name: 'ADVANCED ALGORITHMS', course_type: 'Lecture', units: 3, semester: '2024-2025-1', classification: 'Core', section_capacity: 35, status: 'Draft', instructor: 'Unassigned', prereqs: ['NONE'], coreqs: ['NONE'] },
+    { course_id: '3', course_code: 'CS201', course_name: 'DATA STRUCTURES', course_type: 'Lecture', units: 3, semester: '2024-2025-1', classification: 'Core', section_capacity: 40, status: 'Archived', instructor: 'Unassigned', prereqs: ['CS101'], coreqs: ['NONE'] },
+    { course_id: '4', course_code: 'MATH101', course_name: 'COLLEGE ALGEBRA', course_type: 'Lecture', units: 3, semester: '2024-2025-1', classification: 'Core', section_capacity: 40, status: 'Active', instructor: 'Dr. Ana Lopez', prereqs: ['CS100'], coreqs: ['NONE'] },
+    { course_id: '5', course_code: 'CS100', course_name: 'FUNDAMENTALS OF COMPUTING', course_type: 'Lecture', units: 3, semester: '2024-2025-1', classification: 'Core', section_capacity: 40, status: 'Active', instructor: 'Unassigned', prereqs: ['NONE'], coreqs: ['NONE'] },
+    { course_id: '6', course_code: 'CS101L', course_name: 'INTRO TO PROGRAMMING LAB', course_type: 'Lab', units: 1, semester: '2024-2025-1', classification: 'Core', section_capacity: 40, status: 'Active', instructor: 'Prof. Juan Reyes', prereqs: ['NONE'], coreqs: ['CS101'] },
+    { course_id: '7', course_code: 'CS101', course_name: 'INTRODUCTION TO PROGRAMMING', course_type: 'Lecture', units: 3, semester: '2024-2025-1', classification: 'Core', section_capacity: 40, status: 'Active', instructor: 'Unassigned', prereqs: ['CS100', 'MATH101'], coreqs: ['NONE'] },
   ]);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredCourses, setFilteredCourses] = useState<any[]>(courses);
-  const [sortBy, setSortBy] = useState<'code' | 'title'>('code');
+  const [filterStatus, setFilterStatus] = useState<string>('All');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
     if (window.location.hash === '#catalog') return 'ACADEMIC CATALOG';
@@ -57,37 +42,16 @@ export default function AcademicProgramsPage() {
   }, []);
 
   useEffect(() => {
-    // Initial fetch, we can keep the mock data for now to match UI
-    fetch('/api/v1/courses/catalog')
-      .then(res => res.json())
-      .then(data => {
-        if(data.courses && data.courses.length > 0) {
-           setCourses(data.courses);
-           setFilteredCourses(data.courses);
-        } else {
-           setFilteredCourses(courses);
-        }
-      }).catch(() => {
-        setFilteredCourses(courses);
-      });
-  }, []);
-
-  useEffect(() => {
     let result = courses.filter(course => 
-      course.course_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.course_name.toLowerCase().includes(searchTerm.toLowerCase())
+      (course.course_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+       course.course_name.toLowerCase().includes(searchTerm.toLowerCase())) &&
+      (filterStatus === 'All' || course.status === filterStatus)
     );
 
-    result.sort((a, b) => {
-      if (sortBy === 'code') {
-        return a.course_code.localeCompare(b.course_code);
-      } else {
-        return a.course_name.localeCompare(b.course_name);
-      }
-    });
+    result.sort((a, b) => a.course_code.localeCompare(b.course_code));
 
     setFilteredCourses([...result]);
-  }, [courses, searchTerm, sortBy]);
+  }, [courses, searchTerm, filterStatus]);
 
   const handleFilter = (term: string) => {
     setSearchTerm(term);
@@ -106,71 +70,126 @@ export default function AcademicProgramsPage() {
       case 'ACADEMIC CATALOG':
         return (
           <>
-            <div className="flex justify-between items-center gap-4">
-              <div className="relative flex-1 bg-white rounded-xl border border-black/5 overflow-hidden">
+            <div className={`flex items-center gap-4 bg-white p-2 border border-black/5 shadow-sm h-[4.5rem] rounded-2xl`}>
+              <div className={`flex-1 flex items-center px-4 bg-transparent h-full ${isViewOnlyStyle ? 'border border-black/5 rounded-xl' : ''}`}>
+                {!isViewOnlyStyle && <Search size={18} className="text-gray-400" />}
                 <input 
                   type="text" 
                   value={searchTerm}
                   onChange={(e) => handleFilter(e.target.value)}
-                  placeholder="Search resources..." 
-                  className="w-full p-4 pl-4 bg-transparent outline-none text-sm font-medium" 
+                  placeholder={isViewOnlyStyle ? "Search by code, title, type, or status..." : "Search courses..."} 
+                  className="w-full p-0 pl-4 bg-transparent outline-none text-sm font-medium" 
                 />
               </div>
-              <div className="relative">
-                <button onClick={() => setIsFilterOpen(!isFilterOpen)} className="h-full bg-white border border-black/5 hover:border-black/10 text-gray-600 px-6 py-4 rounded-xl text-[0.7rem] font-bold tracking-widest uppercase transition-colors flex items-center gap-2">
-                  <Filter size={16} /> SORT: {sortBy.toUpperCase()}
+              <div className="relative h-full flex items-center gap-3 px-2">
+                <button onClick={() => setIsFilterOpen(!isFilterOpen)} className="h-10 bg-white border border-gray-200 hover:border-gray-300 text-[#0A192F] px-8 text-sm font-bold transition-colors flex items-center justify-center rounded-full">
+                  Filter
                 </button>
                 {isFilterOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-black/5 rounded-xl shadow-lg z-10 py-2">
-                    <button onClick={() => { setSortBy('code'); setIsFilterOpen(false); }} className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center justify-between font-medium text-[#0A192F]">
-                      Course Code {sortBy === 'code' && <span className="text-[#2db27d]">✓</span>}
-                    </button>
-                    <button onClick={() => { setSortBy('title'); setIsFilterOpen(false); }} className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center justify-between font-medium text-[#0A192F]">
-                      Course Title {sortBy === 'title' && <span className="text-[#2db27d]">✓</span>}
-                    </button>
+                  <div className="absolute right-0 top-[calc(100%+0.5rem)] w-48 bg-white border border-black/5 rounded-2xl shadow-xl z-20 overflow-hidden flex flex-col py-2 border-t-0">
+                    {['All', 'Active', 'Draft', 'Archived'].map((status) => (
+                      <button
+                        key={status}
+                        onClick={() => { setFilterStatus(status); setIsFilterOpen(false); }}
+                        className={`w-full text-left px-6 py-2.5 text-sm font-medium transition-colors ${filterStatus === status ? 'bg-[#fffae6] text-[#0A192F]' : 'text-[#0A192F] hover:bg-gray-50'}`}
+                      >
+                        {status}
+                      </button>
+                    ))}
                   </div>
                 )}
+                {!isViewOnlyStyle && (
+                  <button onClick={handleNewCourse} className="bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-8 rounded-full text-xs font-black tracking-[0.2em] uppercase transition-colors h-10 ml-1">NEW COURSE</button>
+                )}
               </div>
-              <button onClick={handleNewCourse} className="bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-8 py-4 rounded-xl text-[0.7rem] font-black tracking-widest uppercase transition-colors h-full">NEW COURSE</button>
             </div>
 
-            <div className="space-y-4">
-              {filteredCourses.map(course => (
-                <div key={course.course_id} className="bg-white p-6 rounded-2xl shadow-sm border border-black/5 flex justify-between items-start">
-                  <div className="flex gap-6">
-                    <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center text-xl font-black text-gray-400">
-                      {course.course_code.substring(0,2).toUpperCase()}
+            <div className={`space-y-4 ${isViewOnlyStyle ? 'mt-8' : 'mt-4'}`}>
+              {filteredCourses.map(course => {
+                const badgeStyle = course.status === 'Active' ? 'text-[#2db27d] border-[#10b981]/30 bg-[#10b981]/5' :
+                                   course.status === 'Draft' ? 'text-[#e6b800] border-[#f59e0b]/30 bg-[#f59e0b]/5' :
+                                   'text-gray-500 border-gray-300 bg-gray-50';
+
+                return isViewOnlyStyle ? (
+                  <div key={course.course_id} className="bg-white px-8 py-6 rounded-2xl border border-black/5 shadow-sm hover:border-black/10 transition-colors flex flex-col gap-3">
+                    <div className="flex items-center gap-4">
+                      <h3 className="font-extrabold text-[1.1rem] text-[#0A192F] uppercase tracking-wider">{course.course_code} - {course.course_name}</h3>
+                      <span className={`px-3 py-1 rounded-full text-[0.6rem] font-bold tracking-widest uppercase border ${badgeStyle}`}>{course.status}</span>
                     </div>
-                    <div>
+                    
+                    <div className="flex items-center gap-3 mt-1">
+                      <span className="bg-gray-50 text-[#0A192F] px-2 py-1 rounded text-[0.65rem] font-black uppercase tracking-widest">{course.course_code}</span>
+                      <div className="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-3">
+                         <span>{course.units} UNITS</span>
+                         <span className="text-gray-300">•</span>
+                         <span>{course.course_type}</span>
+                         <span className="text-gray-300">•</span>
+                         <span>{course.classification}</span>
+                         <span className="text-gray-300">•</span>
+                         <span className="text-[#2db27d] font-black">PNAN</span>
+                      </div>
+                    </div>
+                    
+                    <div className="text-[0.8rem] text-gray-400 mt-2">
+                      Instructor: <span className="text-[#0A192F] font-bold ml-1">{course.instructor || 'Unassigned'}</span>
+                    </div>
+                    
+                    <div className="flex items-center gap-6 mt-3">
                       <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-bold text-[#0A192F] leading-none mb-1">{course.course_code === 'GFDD' ? course.course_name.toLowerCase() : course.course_name}</h3>
-                        <span className="bg-[#ebf8f2] text-[#2db27d] text-[0.65rem] font-black px-2 py-0.5 rounded uppercase tracking-wider">{course.status}</span>
+                        <span className="text-[0.65rem] font-bold text-gray-400 tracking-widest uppercase">PREREQ:</span>
+                        <div className="flex gap-2">
+                          {course.prereqs?.map((pr: string) => (
+                            <span key={`pr-${course.course_id}-${pr}`} className={`px-2 py-1 rounded text-[0.65rem] font-bold uppercase tracking-widest ${pr === 'NONE' ? 'bg-gray-100/50 text-gray-400' : 'bg-[#fff9e6] text-[#0A192F]'}`}>{pr}</span>
+                          ))}
+                        </div>
                       </div>
-                      
-                      <div className="flex items-center mt-2 gap-2 flex-wrap">
-                        <span className="bg-gray-50 text-gray-500 text-[0.65rem] font-black px-2 py-1 rounded uppercase tracking-wider">{course.course_code}</span>
-                        <span className="text-gray-400 font-bold text-xs uppercase tracking-wider ml-1">{course.units} UNITS</span>
-                        <span className="text-gray-300 mx-1">•</span>
-                        <span className="text-gray-400 font-bold text-xs uppercase tracking-wider">{course.course_type}</span>
-                        <span className="text-gray-300 mx-1">•</span>
-                        <span className="text-gray-400 font-bold text-xs uppercase tracking-wider">{course.classification}</span>
-                        <span className="text-gray-300 mx-1">•</span>
-                        <span className="text-[#2db27d] font-black text-xs uppercase tracking-wider flex items-center gap-1">PNAN</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[0.65rem] font-bold text-gray-400 tracking-widest uppercase">COREQ:</span>
+                        <div className="flex gap-2">
+                          {course.coreqs?.map((cr: string) => (
+                            <span key={`cr-${course.course_id}-${cr}`} className={`px-2 py-1 rounded text-[0.65rem] font-bold uppercase tracking-widest ${cr === 'NONE' ? 'bg-gray-100/50 text-gray-400' : 'bg-[#f0f4ff] text-[#0A192F]'}`}>{cr}</span>
+                          ))}
+                        </div>
                       </div>
-                      
-                      {course.prereq && (
-                         <div className="mt-4 flex items-center gap-2">
-                            <span className="text-[0.65rem] font-black text-gray-400 uppercase tracking-widest">PREREQ:</span>
-                            <span className="bg-[#fff9e6] text-[#0A192F] text-[0.65rem] font-black px-2 py-0.5 rounded uppercase">{course.prereq}</span>
-                         </div>
-                      )}
                     </div>
                   </div>
-                  <button className="text-gray-300 p-2 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
-                    <MoreVertical size={20} strokeWidth={2.5} />
-                  </button>
-                </div>
-              ))}
+                ) : (
+                  <div key={course.course_id} className="bg-white p-6 rounded-2xl shadow-sm border border-black/5 flex justify-between items-start">
+                    <div className="flex gap-6">
+                      <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center text-xl font-black text-gray-400">
+                        {course.course_code.substring(0,2).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <h3 className="text-xl font-bold text-[#0A192F] leading-none mb-1">{course.course_code === 'GFDD' ? course.course_name.toLowerCase() : course.course_name}</h3>
+                          <span className={`px-3 py-1 rounded-full text-[0.65rem] font-black tracking-widest uppercase border ${badgeStyle}`}>{course.status}</span>
+                        </div>
+                        
+                        <div className="flex items-center mt-2 gap-2 flex-wrap">
+                          <span className="bg-gray-50 text-gray-500 text-[0.65rem] font-black px-2 py-1 rounded uppercase tracking-wider">{course.course_code}</span>
+                          <span className="text-gray-400 font-bold text-xs uppercase tracking-wider ml-1">{course.units} UNITS</span>
+                          <span className="text-gray-300 mx-1">•</span>
+                          <span className="text-gray-400 font-bold text-xs uppercase tracking-wider">{course.course_type}</span>
+                          <span className="text-gray-300 mx-1">•</span>
+                          <span className="text-gray-400 font-bold text-xs uppercase tracking-wider">{course.classification}</span>
+                          <span className="text-gray-300 mx-1">•</span>
+                          <span className="text-[#2db27d] font-black text-xs uppercase tracking-wider flex items-center gap-1">PNAN</span>
+                        </div>
+                        
+                        {course.prereqs && course.prereqs.length > 0 && course.prereqs[0] !== 'NONE' && (
+                           <div className="mt-4 flex items-center gap-2">
+                              <span className="text-[0.65rem] font-black text-gray-400 uppercase tracking-widest">PREREQ:</span>
+                              <span className="bg-[#fff9e6] text-[#0A192F] text-[0.65rem] font-black px-2 py-0.5 rounded uppercase">{course.prereqs.join(', ')}</span>
+                           </div>
+                        )}
+                      </div>
+                    </div>
+                    <button className="text-gray-300 p-2 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                      <MoreVertical size={20} strokeWidth={2.5} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </>
         );
@@ -195,8 +214,8 @@ export default function AcademicProgramsPage() {
                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-[#FFD700] transition-colors" />
                     <div className="pl-4">
                        <h3 className="font-bold text-[#0A192F] text-lg mb-2">{course.course_code}: {course.course_name}</h3>
-                       {course.prereq ? (
-                          <span className="text-xs font-black text-[#4a72ff] border border-[#4a72ff]/20 bg-[#f0f4ff] px-2 py-1 rounded">{course.prereq}</span>
+                       {course.prereqs && course.prereqs.length > 0 && course.prereqs[0] !== 'NONE' ? (
+                          <span className="text-xs font-black text-[#4a72ff] border border-[#4a72ff]/20 bg-[#f0f4ff] px-2 py-1 rounded">{course.prereqs.join(', ')}</span>
                        ) : (
                           <span className="text-xs italic text-gray-400">No prerequisites defined</span>
                        )}
@@ -213,6 +232,8 @@ export default function AcademicProgramsPage() {
     }
   }
 
+  const tabs = isDeptChair ? ['ACADEMIC CATALOG'] : isRegistrar ? ['PROPOSAL OVERSIGHT', 'ACADEMIC CATALOG'] : ['PROPOSAL OVERSIGHT', 'ACADEMIC CATALOG', 'PREREQUISITE MANAGER'];
+
   return (
     <div className="space-y-8 relative">
       <div>
@@ -221,7 +242,7 @@ export default function AcademicProgramsPage() {
       </div>
 
       <div className="flex space-x-6 border-b border-gray-200">
-        {['PROPOSAL OVERSIGHT', 'ACADEMIC CATALOG', 'PREREQUISITE MANAGER'].map(tab => (
+        {tabs.map(tab => (
             <button 
                 key={tab} 
                 onClick={() => setActiveTab(tab)}
@@ -243,6 +264,9 @@ export default function AcademicProgramsPage() {
                     <h2 className="text-2xl font-black text-[#0A192F] uppercase tracking-tight leading-none mb-2">NEW COURSE PROPOSAL</h2>
                     <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">SUBMIT A NEW COURSE PROPOSAL FOR REVIEW BEFORE IT IS ADDED TO THE CATALOG.</p>
                  </div>
+                 <button onClick={() => setIsNewCourseModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors p-2">
+                    <X size={24} strokeWidth={2} />
+                 </button>
               </div>
               <div className="p-8 space-y-6">
                  <div className="grid grid-cols-2 gap-6">
@@ -328,7 +352,7 @@ export default function AcademicProgramsPage() {
                     <div className="space-y-3">
                        {courses.filter(c => c.course_id !== dependencyModalCourse.course_id).map(c => (
                           <label key={`pre-${c.course_id}`} className="flex items-center gap-3 bg-white p-4 rounded-xl border border-black/5 cursor-pointer hover:border-black/20 transition-colors">
-                             <input type="checkbox" defaultChecked={dependencyModalCourse.prereq === c.course_code} className="w-4 h-4 rounded text-[#0A192F] focus:ring-[#0A192F]" />
+                             <input type="checkbox" defaultChecked={dependencyModalCourse.prereqs && dependencyModalCourse.prereqs.includes(c.course_code)} className="w-4 h-4 rounded text-[#0A192F] focus:ring-[#0A192F]" />
                              <div>
                                 <span className="font-bold text-sm text-[#0A192F] mr-2">{c.course_code}</span>
                                 <span className="text-sm text-gray-400">{c.course_name}</span>
@@ -344,7 +368,7 @@ export default function AcademicProgramsPage() {
                     <div className="space-y-3">
                        {courses.filter(c => c.course_id !== dependencyModalCourse.course_id).map(c => (
                           <label key={`coreq-${c.course_id}`} className="flex items-center gap-3 bg-white p-4 rounded-xl border border-black/5 cursor-pointer hover:border-black/20 transition-colors">
-                             <input type="checkbox" className="w-4 h-4 rounded text-[#0A192F] focus:ring-[#0A192F]" />
+                             <input type="checkbox" defaultChecked={dependencyModalCourse.coreqs && dependencyModalCourse.coreqs.includes(c.course_code)} className="w-4 h-4 rounded text-[#0A192F] focus:ring-[#0A192F]" />
                              <div>
                                 <span className="font-bold text-sm text-[#0A192F] mr-2">{c.course_code}</span>
                                 <span className="text-sm text-gray-400">{c.course_name}</span>
@@ -369,4 +393,3 @@ export default function AcademicProgramsPage() {
     </div>
   );
 }
-
