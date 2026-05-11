@@ -34,6 +34,7 @@ export default function FacultyHubPage() {
 
   useEffect(() => {
     fetchInstructors();
+    fetchSections();
   }, []);
 
   const handleRegisterInstructor = async () => {
@@ -56,6 +57,43 @@ export default function FacultyHubPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [assigningInstructor, setAssigningInstructor] = useState<any | null>(null);
+  const [sections, setSections] = useState<any[]>([]);
+  const [selectedSection, setSelectedSection] = useState('');
+
+  const fetchSections = async () => {
+    try {
+      const res = await fetch('/api/v1/sections');
+      if (res.ok) {
+        const data = await res.json();
+        setSections(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch sections:', err);
+    }
+  };
+
+  const handleConfirmAssignment = async () => {
+    if (!assigningInstructor || !selectedSection) return;
+    
+    try {
+      const res = await fetch(`/api/v1/sections/${selectedSection}/instructor`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          instructor_id: assigningInstructor.instructor_id
+        })
+      });
+      
+      if (res.ok) {
+        setIsAssignModalOpen(false);
+        fetchInstructors();
+        fetchSections();
+        setSelectedSection('');
+      }
+    } catch (err) {
+      console.error('Failed to assign instructor:', err);
+    }
+  };
 
   const handleAddInstructor = () => {
     setIsModalOpen(true);
@@ -182,14 +220,23 @@ export default function FacultyHubPage() {
               <div className="p-8 space-y-6">
                  <div>
                     <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">COURSE SECTION *</label>
-                    <select className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 appearance-none font-medium transition-all focus:bg-white">
+                    <select 
+                      value={selectedSection}
+                      onChange={(e) => setSelectedSection(e.target.value)}
+                      className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 appearance-none font-medium transition-all focus:bg-white"
+                    >
                         <option value="">Select an available section</option>
-                        <option value="1">CS101 - Introduction to Computing (Section A)</option>
-                        <option value="2">MATAYAP - CALCULUS I (Section B)</option>
+                        {sections.filter(s => !s.instructor_id).map(s => (
+                          <option key={s.assignment_id} value={s.assignment_id}>{s.course?.course_code} - {s.course?.course_name} (Section {s.section})</option>
+                        ))}
                     </select>
                  </div>
                  <div className="pt-2">
-                   <button onClick={() => setIsAssignModalOpen(false)} className="w-full bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-6 py-4 rounded-xl text-[0.7rem] font-black tracking-widest uppercase transition-all shadow-md hover:shadow-lg">
+                   <button 
+                    onClick={handleConfirmAssignment} 
+                    disabled={!selectedSection}
+                    className="w-full bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-6 py-4 rounded-xl text-[0.7rem] font-black tracking-widest uppercase transition-all shadow-md hover:shadow-lg disabled:opacity-50"
+                   >
                       CONFIRM ASSIGNMENT
                    </button>
                  </div>
@@ -291,7 +338,7 @@ export default function FacultyHubPage() {
                        <div>
                          <div className="text-[0.65rem] font-black tracking-widest text-gray-400 uppercase mb-1">ASSIGNED SECTIONS</div>
                          <div className="text-sm font-bold text-[#0A192F]">
-                            {instructor.workload_current === 0 ? "No active course sections assigned" : `${instructor.workload_current} active assignment${instructor.workload_current > 1 ? 's' : ''}`}
+                            {instructor.assignments && instructor.assignments.length > 0 ? `${instructor.assignments.length} active assignment${instructor.assignments.length > 1 ? 's' : ''}` : "No active course sections assigned"}
                          </div>
                        </div>
                        <button onClick={() => handleAssignInstructor(instructor)} className="border border-black/10 text-[#0A192F] hover:bg-white text-[0.65rem] font-black px-4 py-2 rounded-lg tracking-widest uppercase transition-colors bg-white shadow-sm flex items-center gap-2">
@@ -299,37 +346,26 @@ export default function FacultyHubPage() {
                        </button>
                      </div>
                      
-                     {instructor.workload_current === 0 ? (
-                       <div className="border border-dashed border-black/10 rounded-lg p-4 text-sm text-gray-500 bg-white shadow-sm">
-                         This instructor has no assigned sections yet.
-                       </div>
-                     ) : (
-                       <div className="space-y-2">
-                         {instructor.instructor_id === '2' ? (
-                           <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-black/5 shadow-sm">
-                              <div>
-                                <div className="font-bold text-[#0A192F] text-sm">MATH101 - College Algebra</div>
-                                <div className="text-xs text-gray-400 uppercase tracking-widest mt-1">SECTION B <span className="mx-1">•</span>  2024-2025-1</div>
-                              </div>
-                              <div className="flex gap-2">
-                                <button className="text-[0.65rem] font-black text-[#0A192F] tracking-widest border border-black/10 px-4 py-2 rounded-lg hover:bg-gray-50 uppercase">EDIT</button>
-                                <button className="text-[0.65rem] font-black text-red-500 tracking-widest border border-red-100 px-4 py-2 rounded-lg hover:bg-red-50 uppercase">REMOVE</button>
-                              </div>
-                           </div>
-                         ) : instructor.instructor_id === '3' ? (
-                           <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-black/5 shadow-sm">
-                              <div>
-                                <div className="font-bold text-[#0A192F] text-sm">CS101L - Intro to Programming Lab</div>
-                                <div className="text-xs text-gray-400 uppercase tracking-widest mt-1">SECTION B <span className="mx-1">•</span> 2024-2025-1</div>
-                              </div>
-                              <div className="flex gap-2">
-                                <button className="text-[0.65rem] font-black text-[#0A192F] tracking-widest border border-black/10 px-4 py-2 rounded-lg hover:bg-gray-50 uppercase">EDIT</button>
-                                <button className="text-[0.65rem] font-black text-red-500 tracking-widest border border-red-100 px-4 py-2 rounded-lg hover:bg-red-50 uppercase">REMOVE</button>
-                              </div>
-                           </div>
-                         ) : null}
-                       </div>
-                     )}
+                     {instructor.assignments && instructor.assignments.length > 0 ? (
+                        <div className="space-y-2">
+                          {instructor.assignments.map((as: any) => (
+                            <div key={as.assignment_id} className="flex justify-between items-center bg-white p-4 rounded-xl border border-black/5 shadow-sm">
+                               <div>
+                                 <div className="font-bold text-[#0A192F] text-sm">{as.course?.course_code} - {as.course?.course_name}</div>
+                                 <div className="text-xs text-gray-400 uppercase tracking-widest mt-1">SECTION {as.section} <span className="mx-1">•</span> {as.semester}</div>
+                               </div>
+                               <div className="flex gap-2">
+                                 <button className="text-[0.65rem] font-black text-[#0A192F] tracking-widest border border-black/10 px-4 py-2 rounded-lg hover:bg-gray-50 uppercase">EDIT</button>
+                                 <button className="text-[0.65rem] font-black text-red-500 tracking-widest border border-red-100 px-4 py-2 rounded-lg hover:bg-red-50 uppercase">REMOVE</button>
+                               </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="border border-dashed border-black/10 rounded-lg p-4 text-sm text-gray-500 bg-white shadow-sm">
+                          This instructor has no assigned sections yet.
+                        </div>
+                      )}
                   </div>
                 </div>
               );

@@ -77,7 +77,7 @@ export default function DashboardLayout({ children, role }: { children: ReactNod
           </div>
           <button onClick={handleSignOut} className="w-full flex items-center justify-center space-x-3 py-4 bg-white/5 hover:bg-red-500/10 hover:text-red-500 rounded-2xl transition-all duration-300 text-white/30 text-[0.65rem] font-black tracking-widest uppercase cursor-pointer border border-transparent hover:border-red-500/20">
             <LogOut size={16} />
-            <span>Terminate Session</span>
+            <span>Log out</span>
           </button>
         </div>
       </aside>

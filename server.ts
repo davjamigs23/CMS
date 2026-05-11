@@ -294,17 +294,15 @@ async function startServer() {
     }
   });
 
-  app.patch("/api/v1/courses/:id/instructor", async (req, res) => {
+  app.patch("/api/v1/sections/:id/instructor", async (req, res) => {
     try {
-      const { instructor_id, section } = req.body;
+      const { instructor_id } = req.body;
       const { data, error } = await supabaseAdmin
         .from('instructor_assignments')
-        .insert({ 
-          course_id: req.params.id, 
-          instructor_id: instructor_id || null, 
-          section, 
-          semester: '2024-2025-1' 
+        .update({ 
+          instructor_id: instructor_id || null
         })
+        .eq('assignment_id', req.params.id)
         .select()
         .single();
 
