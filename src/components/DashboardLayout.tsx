@@ -1,13 +1,19 @@
 import { LayoutDashboard, GraduationCap, Users, ClipboardList, ShieldAlert, LogOut } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 import { ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { motion } from 'motion/react';
 
 const NavItem = ({ icon: Icon, label, active }: { icon: any, label: string, active?: boolean }) => (
-  <div className={`p-4 rounded-lg flex items-center space-x-4 cursor-pointer ${active ? 'bg-white/10' : 'hover:bg-white/5'}`}>
-    <Icon size={20} className={active ? 'text-accent' : 'text-white/70'} />
-    <span className={`font-medium ${active ? 'text-white' : 'text-white/70'}`}>{label}</span>
+  <div className={`p-4 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all duration-300 relative group ${active ? 'bg-white/10 shadow-lg' : 'hover:bg-white/5'}`}>
+    <Icon size={20} className={active ? 'text-[#FFD700]' : 'text-white/40 group-hover:text-white/70'} />
+    <span className={`text-xs font-black tracking-widest ${active ? 'text-white' : 'text-white/40 group-hover:text-white/70'}`}>{label}</span>
+    {active && (
+      <motion.div 
+        layoutId="activeNav"
+        className="absolute left-0 w-1 h-6 bg-[#FFD700] rounded-r-full"
+      />
+    )}
   </div>
 );
 
@@ -17,7 +23,7 @@ export default function DashboardLayout({ children, role }: { children: ReactNod
   const { user, signOut } = useAuth();
 
   const handleSignOut = async () => {
-    signOut();
+    await signOut();
     navigate('/');
   };
   
@@ -37,37 +43,49 @@ export default function DashboardLayout({ children, role }: { children: ReactNod
   }
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-64 bg-primary text-white p-8 flex flex-col justify-between">
-        <div className="space-y-8">
-          <h1 className="text-xl font-extrabold italic tracking-tighter text-white">COURSE<br />MANAGEMENT<br />SYSTEM</h1>
+    <div className="flex min-h-screen bg-[#F8FAFC]">
+      <aside className="w-72 bg-[#0A192F] text-white p-8 flex flex-col justify-between fixed h-full z-20 shadow-2xl">
+        <div className="space-y-12">
+          <div className="flex items-center space-x-3">
+             <div className="bg-[#FFD700] p-2 rounded-xl">
+               <ShieldAlert size={24} className="text-[#0A192F]" />
+             </div>
+             <h1 className="text-xl font-black italic tracking-tighter text-white leading-none">
+                CMS<br />PORTAL
+             </h1>
+          </div>
+
           <nav className="space-y-2">
-            <h2 className="text-white/50 text-xs font-semibold uppercase tracking-widest p-4">Main Menu</h2>
+            <h2 className="text-white/20 text-[0.6rem] font-black uppercase tracking-[0.3em] pl-4 mb-4">SYSTEM MODULES</h2>
             {menuItems.map(item => (
-              <button key={item.label} onClick={() => navigate(item.path)} className="w-full">
+              <button key={item.label} onClick={() => navigate(item.path)} className="w-full text-left">
                 <NavItem {...item} active={location.pathname === item.path} />
               </button>
             ))}
           </nav>
         </div>
-        <div className="space-y-6">
-          <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[#FFD700] text-[#0A192F] font-bold text-xl">
-              D
+
+        <div className="space-y-8">
+          <div className="flex items-center space-x-4 bg-white/5 p-4 rounded-3xl border border-white/5">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#FFD700] text-[#0A192F] font-black text-xl shadow-lg">
+              {user?.name?.[0] || 'U'}
             </div>
-            <div>
-              <div className="font-bold text-sm uppercase">{user.name}</div>
-              <div className="text-xs text-[#FFD700] font-bold tracking-wider uppercase">{user.role}</div>
+            <div className="flex-1 min-w-0">
+              <div className="font-black text-[0.7rem] uppercase tracking-wide truncate text-white">{user?.name}</div>
+              <div className="text-[0.55rem] text-[#FFD700] font-black tracking-[0.2em] uppercase mt-1 truncate">{user?.role}</div>
             </div>
           </div>
-          <button onClick={handleSignOut} className="flex items-center space-x-2 text-white/50 hover:text-white uppercase text-sm font-bold tracking-wider">
+          <button onClick={handleSignOut} className="w-full flex items-center justify-center space-x-3 py-4 bg-white/5 hover:bg-red-500/10 hover:text-red-500 rounded-2xl transition-all duration-300 text-white/30 text-[0.65rem] font-black tracking-widest uppercase cursor-pointer border border-transparent hover:border-red-500/20">
             <LogOut size={16} />
-            <span>Sign Out</span>
+            <span>Terminate Session</span>
           </button>
         </div>
       </aside>
-      <main className="flex-1 p-12 bg-content">
-        {children}
+
+      <main className="flex-1 ml-72 p-12 bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto">
+          {children}
+        </div>
       </main>
     </div>
   );

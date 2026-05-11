@@ -1,65 +1,33 @@
 import { useEffect, useState } from 'react';
 import { Calendar, User } from 'lucide-react';
+import { motion } from 'motion/react';
 
 export default function SecurityLogsPage() {
-  const [logs, setLogs] = useState<any[]>([
-    {
-       log_id: '1',
-       performed_at: new Date('2026-05-05T01:19:00Z'),
-       user_id: 'atUZ1Xhsjlb6yc62yepWjFIbYh02',
-       action: 'COURSE_CREATED',
-       resource_type: 'INTEGRATION_EVENT',
-       resource_id: 'ID: cA0QRq6n...'
-    },
-    {
-       log_id: '2',
-       performed_at: new Date('2026-05-05T01:19:00Z'),
-       user_id: 'atUZ1Xhsjlb6yc62yepWjFIbYh02',
-       action: 'COURSE_ARCHIVED',
-       resource_type: 'INTEGRATION_EVENT',
-       resource_id: 'ID: cA0QRq6n...'
-    },
-    {
-       log_id: '3',
-       performed_at: new Date('2026-05-05T01:12:00Z'),
-       user_id: 'rfrw7J3lzFTO9b1HuqXLsMbdHp52',
-       action: 'INSTRUCTOR_ASSIGNED',
-       resource_type: 'INTEGRATION_EVENT',
-       resource_id: 'ID: SYSTEM...'
-    },
-    {
-       log_id: '4',
-       performed_at: new Date('2026-05-05T01:12:00Z'),
-       user_id: 'rfrw7J3lzFTO9b1HuqXLsMbdHp52',
-       action: 'INSTRUCTOR_ASSIGNED',
-       resource_type: 'INTEGRATION_EVENT',
-       resource_id: 'ID: SYSTEM...'
-    },
-    {
-       log_id: '5',
-       performed_at: new Date('2026-05-05T00:59:00Z'),
-       user_id: 'rfrw7J3lzFTO9b1HuqXLsMbdHp52',
-       action: 'COURSE_CREATED',
-       resource_type: 'INTEGRATION_EVENT',
-       resource_id: 'ID: cA0QRq6n...'
-    },
-    {
-       log_id: '6',
-       performed_at: new Date('2026-05-05T00:56:00Z'),
-       user_id: 'XSAuPWuusmUhAp6Y8xsQEQfAwAm2',
-       action: 'SECTION_CAPACITY_CHANGED',
-       resource_type: 'INTEGRATION_EVENT',
-       resource_id: 'ID: vYi7n4qE...'
-    },
-    {
-       log_id: '7',
-       performed_at: new Date('2026-04-23T14:51:00Z'),
-       user_id: 'rfrw7J3lzFTO9b1HuqXLsMbdHp52',
-       action: 'SECTION_CREATED',
-       resource_type: 'EVENT',
-       resource_id: 'ID: vYi7n4qE...'
-    }
-  ]);
+  const [logs, setLogs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLogs = async () => {
+      try {
+        const res = await fetch('/api/v1/audit-logs');
+        if (res.ok) {
+          const data = await res.json();
+          const mapped = data.map((l: any) => ({
+            ...l,
+            performed_at: new Date(l.performed_at),
+            resource_type: 'COURSE',
+            resource_id: l.course?.course_code || 'N/A'
+          }));
+          setLogs(mapped);
+        }
+      } catch (err) {
+        console.error('Failed to fetch logs:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchLogs();
+  }, []);
 
   const formatDate = (date: Date) => {
     return date.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -67,12 +35,12 @@ export default function SecurityLogsPage() {
 
   return (
     <div className="space-y-8">
-      <div>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
         <h1 className="text-[2.5rem] font-extrabold text-[#0A192F] italic tracking-tight leading-none uppercase">SECURITY AUDIT LOG</h1>
         <p className="text-sm font-bold text-gray-400 tracking-widest uppercase mt-2">HISTORICAL RECORD OF ALL SYSTEM CHANGES AND ADMINISTRATIVE EVENTS</p>
-      </div>
+      </motion.div>
 
-      <div className="bg-white rounded-[2rem] shadow-sm border border-black/5 overflow-hidden border-b-0 pb-8">
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }} className="bg-white rounded-[2rem] shadow-sm border border-black/5 overflow-hidden border-b-0 pb-8">
         <table className="min-w-full">
           <thead>
             <tr className="border-b border-black/5">
@@ -114,7 +82,7 @@ export default function SecurityLogsPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </motion.div>
     </div>
   );
 }

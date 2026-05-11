@@ -60,14 +60,14 @@ model instructors {
 model instructor_assignments {
   assignment_id String @id @default(uuid())
   course_id     String
-  instructor_id String
+  instructor_id String?
   section       String
   schedule      String?
   room          String?
   semester      String
 
   course     courses     @relation(fields: [course_id], references: [course_id])
-  instructor instructors @relation(fields: [instructor_id], references: [instructor_id])
+  instructor instructors? @relation(fields: [instructor_id], references: [instructor_id])
 }
 
 model audit_logs {
@@ -81,4 +81,13 @@ model audit_logs {
   performed_at   DateTime @default(now())
 
   course courses @relation(fields: [course_id], references: [course_id])
+}
+
+model profiles {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  full_name  String?
+  role       String   @default("Registrar")
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
 }

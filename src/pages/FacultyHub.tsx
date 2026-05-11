@@ -1,13 +1,57 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Users, GraduationCap, CheckCircle, Search, Plus, ChevronRight, X, MoreHorizontal } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 
 export default function FacultyHubPage() {
-  const [instructors, setInstructors] = useState<any[]>([
-    { instructor_id: '1', instructor_name: 'John Doe', email: 'john.doe@university.edu', department: 'Daoism', workload_current: 0, workload_max: 15, initial: 'JD' },
-    { instructor_id: '2', instructor_name: 'Dr. Ana Lopez', email: 'ana.lopez@university.edu', department: 'Mathematics', workload_current: 1, workload_max: 15, initial: 'DA' },
-    { instructor_id: '3', instructor_name: 'Prof. Juan Reyes', email: 'juan.reyes@university.edu', department: 'Computer Science', workload_current: 1, workload_max: 15, initial: 'PJ' },
-    { instructor_id: '4', instructor_name: 'Dr. Maria Santos', email: 'maria.santos@university.edu', department: 'Computer Science', workload_current: 0, workload_max: 15, initial: 'DM' },
-  ]);
+  const [instructors, setInstructors] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [newInstructor, setNewInstructor] = useState({
+    instructor_name: '',
+    email: '',
+    department: '',
+    workload_max: 18
+  });
+
+  const fetchInstructors = async () => {
+    try {
+      const res = await fetch('/api/v1/instructors');
+      if (res.ok) {
+        const data = await res.json();
+        const mapped = data.map((i: any) => ({
+          ...i,
+          initial: i.instructor_name.split(' ').map((n: string) => n[0]).join('').toUpperCase(),
+          workload_current: i.assignments?.reduce((acc: number, curr: any) => acc + (curr.course?.units || 0), 0) || 0,
+          workload_max: 18 // Default from UI
+        }));
+        setInstructors(mapped);
+      }
+    } catch (err) {
+      console.error('Failed to fetch instructors:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchInstructors();
+  }, []);
+
+  const handleRegisterInstructor = async () => {
+    try {
+      const res = await fetch('/api/v1/instructors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newInstructor)
+      });
+      if (res.ok) {
+        setIsModalOpen(false);
+        fetchInstructors();
+        setNewInstructor({ instructor_name: '', email: '', department: '', workload_max: 18 });
+      }
+    } catch (err) {
+      console.error('Failed to register instructor:', err);
+    }
+  };
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
@@ -31,79 +75,136 @@ export default function FacultyHubPage() {
   return (
     <div className="space-y-8">
       {/* Modal */}
+      <AnimatePresence>
       {isModalOpen && (
-        <div className="fixed inset-0 bg-[#0A192F]/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-           <div className="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl overflow-hidden">
-              <div className="p-8 pb-6 border-b border-black/5 flex justify-between items-center">
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-[#0A192F]/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+        >
+           <motion.div 
+             initial={{ scale: 0.95, opacity: 0 }}
+             animate={{ scale: 1, opacity: 1 }}
+             exit={{ scale: 0.95, opacity: 0 }}
+             className="bg-white rounded-[2.5rem] w-full max-w-lg shadow-2xl overflow-hidden border border-black/5"
+           >
+              <div className="p-8 pb-6 border-b border-black/5 flex justify-between items-center bg-gray-50/50">
                  <div>
                     <h2 className="text-2xl font-extrabold text-[#0A192F] tracking-tight leading-none mb-1">Add New Instructor</h2>
-                    <p className="text-sm font-semibold text-gray-500">Register a new faculty member</p>
+                    <p className="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest">ONBOARD A NEW FACULTY MEMBER TO THE SYSTEM</p>
                  </div>
-                 <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors p-2">
-                    <X size={24} strokeWidth={2} />
+                 <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-[#0A192F] transition-all p-2 bg-white rounded-full shadow-sm border border-black/5 hover:shadow">
+                    <X size={20} strokeWidth={2.5} />
                  </button>
               </div>
               <div className="p-8 space-y-6">
                  <div>
-                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">FULL NAME</label>
-                    <input type="text" placeholder="e.g. Dr. Maria Clara" className="w-full border border-black/10 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20" />
+                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">FULL NAME *</label>
+                    <input 
+                      type="text" 
+                      value={newInstructor.instructor_name}
+                      onChange={(e) => setNewInstructor({ ...newInstructor, instructor_name: e.target.value })}
+                      placeholder="e.g. Dr. Maria Clara" 
+                      className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 font-medium transition-all focus:bg-white" 
+                    />
                  </div>
                  <div>
-                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">EMAIL ADDRESS</label>
-                    <input type="email" placeholder="e.g. maria@iae.edu" className="w-full border border-black/10 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20" />
+                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">EMAIL ADDRESS *</label>
+                    <input 
+                      type="email" 
+                      value={newInstructor.email}
+                      onChange={(e) => setNewInstructor({ ...newInstructor, email: e.target.value })}
+                      placeholder="e.g. maria@iae.edu" 
+                      className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 font-medium transition-all focus:bg-white" 
+                    />
                  </div>
-                 <div>
-                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">DEPARTMENT</label>
-                    <input type="text" placeholder="e.g. Computer Science" className="w-full border border-black/10 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20" />
+                 <div className="grid grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">DEPARTMENT *</label>
+                        <input 
+                          type="text" 
+                          value={newInstructor.department}
+                          onChange={(e) => setNewInstructor({ ...newInstructor, department: e.target.value })}
+                          placeholder="e.g. Computer Science" 
+                          className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 font-medium transition-all focus:bg-white" 
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">MAX WORKLOAD</label>
+                        <input 
+                          type="number" 
+                          value={newInstructor.workload_max}
+                          onChange={(e) => setNewInstructor({ ...newInstructor, workload_max: parseInt(e.target.value) || 0 })}
+                          className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 font-medium transition-all focus:bg-white" 
+                        />
+                    </div>
                  </div>
-                 <div>
-                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">MAX WORKLOAD (UNITS)</label>
-                    <input type="number" defaultValue={18} className="w-full border border-black/10 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20" />
+                 <div className="pt-2">
+                    <button 
+                      onClick={handleRegisterInstructor}
+                      disabled={!newInstructor.instructor_name || !newInstructor.email}
+                      className="w-full bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-6 py-4 rounded-xl text-[0.7rem] font-black tracking-widest uppercase transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                       REGISTER INSTRUCTOR
+                    </button>
                  </div>
-                 <button onClick={() => setIsModalOpen(false)} className="w-full bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-6 py-4 rounded-xl text-sm font-black tracking-widest uppercase transition-colors">
-                    REGISTER INSTRUCTOR
-                 </button>
               </div>
-           </div>
-        </div>
+           </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Assign Instructor Modal */}
+      <AnimatePresence>
       {isAssignModalOpen && assigningInstructor && (
-        <div className="fixed inset-0 bg-[#0A192F]/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-           <div className="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl overflow-hidden">
-              <div className="p-8 pb-6 border-b border-black/5 flex justify-between items-start">
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-[#0A192F]/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+        >
+           <motion.div 
+             initial={{ scale: 0.95, opacity: 0 }}
+             animate={{ scale: 1, opacity: 1 }}
+             exit={{ scale: 0.95, opacity: 0 }}
+             className="bg-white rounded-[2.5rem] w-full max-w-lg shadow-2xl overflow-hidden border border-black/5"
+           >
+              <div className="p-8 pb-6 border-b border-black/5 flex justify-between items-center bg-gray-50/50">
                  <div>
                     <h2 className="text-2xl font-extrabold text-[#0A192F] tracking-tight leading-none mb-1">Assign Course</h2>
-                    <p className="text-sm font-semibold text-gray-500">Allocate load to {assigningInstructor.instructor_name}</p>
+                    <p className="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest">ALLOCATE WORKLOAD TO {assigningInstructor.instructor_name}</p>
                  </div>
-                 <button onClick={() => setIsAssignModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors p-2">
-                    <X size={24} strokeWidth={2} />
+                 <button onClick={() => setIsAssignModalOpen(false)} className="text-gray-400 hover:text-[#0A192F] transition-all p-2 bg-white rounded-full shadow-sm border border-black/5 hover:shadow">
+                    <X size={20} strokeWidth={2.5} />
                  </button>
               </div>
               <div className="p-8 space-y-6">
                  <div>
-                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">COURSE SECTION</label>
-                    <select className="w-full border border-black/10 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 appearance-none bg-white">
+                    <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">COURSE SECTION *</label>
+                    <select className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 appearance-none font-medium transition-all focus:bg-white">
                         <option value="">Select an available section</option>
                         <option value="1">CS101 - Introduction to Computing (Section A)</option>
                         <option value="2">MATAYAP - CALCULUS I (Section B)</option>
                     </select>
                  </div>
-                 <button onClick={() => setIsAssignModalOpen(false)} className="w-full bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-6 py-4 rounded-xl text-sm font-black tracking-widest uppercase transition-colors">
-                    CONFIRM ASSIGNMENT
-                 </button>
+                 <div className="pt-2">
+                   <button onClick={() => setIsAssignModalOpen(false)} className="w-full bg-[#0A192F] hover:bg-[#112a4f] text-[#FFD700] px-6 py-4 rounded-xl text-[0.7rem] font-black tracking-widest uppercase transition-all shadow-md hover:shadow-lg">
+                      CONFIRM ASSIGNMENT
+                   </button>
+                 </div>
               </div>
-           </div>
-        </div>
+           </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
-      <div>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
         <h1 className="text-3xl font-extrabold text-[#0A192F] italic tracking-tight leading-none uppercase">FACULTY HUB</h1>
         <p className="text-sm font-bold text-gray-400 tracking-widest uppercase mt-2">MANAGE FACULTY WORKLOADS AND ACADEMIC ALLOCATIONS</p>
-      </div>
+      </motion.div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }} className="grid grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 flex items-center space-x-6">
           <div className="bg-[#f0f4ff] text-[#4a72ff] p-4 rounded-xl border border-[#4a72ff]/20">
             <Users size={24} strokeWidth={2} />
@@ -131,9 +232,9 @@ export default function FacultyHubPage() {
             <div className="text-[1.8rem] leading-none font-black text-[#0A192F]">2</div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 space-y-6">
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.2 }} className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-black/5 space-y-6">
         <div className="flex gap-4">
           <div className="relative flex-1">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -235,7 +336,7 @@ export default function FacultyHubPage() {
             })}
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }
