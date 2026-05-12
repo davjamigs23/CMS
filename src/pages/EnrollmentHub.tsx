@@ -5,15 +5,28 @@ import { motion, AnimatePresence } from 'motion/react';
 export default function EnrollmentHubPage() {
   const [sections, setSections] = useState<any[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
+  const [instructors, setInstructors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [newSection, setNewSection] = useState({
     course_id: '',
     section: '',
+    instructor_id: '',
     capacity: 40,
     schedule: '',
     room: '',
     semester: '2024-2025-1'
   });
+
+  const fetchInstructors = async () => {
+    try {
+      const res = await fetch('/api/v1/instructors');
+      if (res.ok) {
+        setInstructors(await res.json());
+      }
+    } catch (err) {
+      console.error('Failed to fetch instructors:', err);
+    }
+  };
 
   const fetchCourses = async () => {
     try {
@@ -38,7 +51,7 @@ export default function EnrollmentHubPage() {
           course_name: s.course?.course_name || 'Unknown Course',
           term: s.semester,
           enrolled: s.course?.enrolled_count || 0,
-          capacity: s.course?.section_capacity || 40,
+          capacity: s.capacity || s.course?.section_capacity || 40,
           room_req: s.room || 'N/A',
           instructor_name: s.instructor?.instructor_name || 'Unassigned'
         }));
@@ -54,6 +67,7 @@ export default function EnrollmentHubPage() {
   useEffect(() => {
     fetchSections();
     fetchCourses();
+    fetchInstructors();
   }, []);
 
   const handleDeploySection = async () => {
@@ -69,14 +83,19 @@ export default function EnrollmentHubPage() {
         setNewSection({
           course_id: '',
           section: '',
+          instructor_id: '',
           capacity: 40,
           schedule: '',
           room: '',
           semester: '2024-2025-1'
         });
+      } else {
+        const err = await res.json();
+        alert(`Failed to deploy section: ${err.error || 'Unknown error'}`);
       }
     } catch (err) {
       console.error('Failed to deploy section:', err);
+      alert('Failed to deploy section due to a network or server error.');
     }
   };
   const [activeTab, setActiveTab] = useState('ALL SECTIONS');
@@ -144,11 +163,35 @@ export default function EnrollmentHubPage() {
                         />
                     </div>
                     <div>
+                        <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">INSTRUCTOR *</label>
+                        <select 
+                          value={newSection.instructor_id}
+                          onChange={(e) => setNewSection({ ...newSection, instructor_id: e.target.value })}
+                          className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 appearance-none font-medium transition-all focus:bg-white"
+                        >
+                            <option value="">Select Instructor</option>
+                            {instructors.map(i => (
+                              <option key={i.instructor_id} value={i.instructor_id}>{i.instructor_name}</option>
+                            ))}
+                        </select>
+                    </div>
+                 </div>
+                 <div className="grid grid-cols-2 gap-6">
+                    <div>
                         <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">CAPACITY *</label>
                         <input 
                           type="number" 
                           value={newSection.capacity}
                           onChange={(e) => setNewSection({ ...newSection, capacity: parseInt(e.target.value) || 0 })}
+                          className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 font-medium transition-all focus:bg-white" 
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-[0.65rem] font-black tracking-widest uppercase text-[#0A192F] mb-2">SEMESTER</label>
+                        <input 
+                          type="text" 
+                          value={newSection.semester}
+                          onChange={(e) => setNewSection({ ...newSection, semester: e.target.value })}
                           className="w-full bg-gray-50 border border-black/5 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A192F]/20 font-medium transition-all focus:bg-white" 
                         />
                     </div>
@@ -224,7 +267,7 @@ export default function EnrollmentHubPage() {
              <div key={section.section_id} className="bg-white p-8 rounded-[2rem] shadow-sm border border-black/5 flex items-center justify-between z-0 relative">
                 <div className="flex items-center gap-8 w-1/3">
                    <div className="w-20 h-20 rounded-[1.5rem] bg-[#FFD700] flex items-center justify-center font-black text-xs tracking-widest text-[#0A192F]">
-                     {section.code}
+                     {section.course?.course_code || '---'}
                    </div>
                    <div>
                      <h3 className="text-xl font-bold text-[#0A192F] leading-none mb-2">{section.course_name}</h3>

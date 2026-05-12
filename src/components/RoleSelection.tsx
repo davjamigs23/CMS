@@ -2,9 +2,9 @@ import { ShieldAlert, GraduationCap, Users, ClipboardList } from 'lucide-react';
 
 const roles = [
   { id: 'admin', title: 'SYSTEM ADMIN', desc: 'Full architectural oversight & IAM control', icon: ShieldAlert },
-  { id: 'committee', title: 'CURRICULUM COMMITTEE', desc: 'Manage proposals & prerequisite chains', icon: GraduationCap },
-  { id: 'chair', title: 'DEPARTMENT CHAIR', desc: 'Faculty allocation & workload monitoring', icon: Users },
-  { id: 'registrar', title: 'REGISTRAR', desc: 'Section capacity & academic records', icon: ClipboardList },
+  { id: 'CurriculumCommittee', title: 'CURRICULUM COMMITTEE', desc: 'Manage proposals & prerequisite chains', icon: GraduationCap },
+  { id: 'DepartmentChair', title: 'DEPARTMENT CHAIR', desc: 'Faculty allocation & workload monitoring', icon: Users },
+  { id: 'Registrar', title: 'REGISTRAR', desc: 'Section capacity & academic records', icon: ClipboardList },
 ];
 
 export default function RoleSelection({ onSelect }: { onSelect: (role: string) => void }) {

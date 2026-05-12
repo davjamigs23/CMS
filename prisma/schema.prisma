@@ -65,6 +65,7 @@ model instructor_assignments {
   section       String
   schedule      String?
   room          String?
+  capacity      Int         @default(40)
   semester      String
 
   course     courses     @relation(fields: [course_id], references: [course_id])
@@ -76,12 +77,12 @@ model audit_logs {
   user_id        String
   user_role      String
   action         String
-  course_id      String
+  course_id      String?
   changed_fields Json
   ip_address     String?
   performed_at   DateTime @default(now())
 
-  course courses @relation(fields: [course_id], references: [course_id])
+  course courses? @relation(fields: [course_id], references: [course_id])
 }
 
 model profiles {
